@@ -29,7 +29,7 @@ trait ProfileValidationRules
      */
     protected function nameRules(): array
     {
-        return ['required', 'string', 'max:255'];
+        return ['required', 'string', 'max:150'];
     }
 
     /**
@@ -43,10 +43,50 @@ trait ProfileValidationRules
             'required',
             'string',
             'email',
-            'max:255',
+            'max:150',
             $userId === null
                 ? Rule::unique(User::class)
                 : Rule::unique(User::class)->ignore($userId),
         ];
+    }
+
+    /**
+     * Malawian phone numbers: +265 or 0, then nine digits (e.g. 0991234567, +265881234567).
+     * Normalise with normalisePhone() before validating so uniqueness compares like with like.
+     *
+     * @return array<int, Unique|ValidationRule|array<mixed>|string>
+     */
+    protected function phoneRules(?int $userId = null): array
+    {
+        return [
+            'required',
+            'string',
+            'regex:/^\+265[1-9]\d{8}$/',
+            $userId === null
+                ? Rule::unique(User::class)
+                : Rule::unique(User::class)->ignore($userId),
+        ];
+    }
+
+    /**
+     * Strip spaces and dashes and convert a leading 0 to +265.
+     */
+    protected function normalisePhone(?string $phone): ?string
+    {
+        if ($phone === null) {
+            return null;
+        }
+
+        $phone = preg_replace('/[\s\-()]/', '', $phone);
+
+        if (str_starts_with($phone, '0')) {
+            return '+265'.substr($phone, 1);
+        }
+
+        if (str_starts_with($phone, '265')) {
+            return '+'.$phone;
+        }
+
+        return $phone;
     }
 }

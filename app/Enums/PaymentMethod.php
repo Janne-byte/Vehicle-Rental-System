@@ -12,7 +12,7 @@ enum PaymentMethod: string
     public function label(): string
     {
         return match ($this) {
-            self::AirtelMoney => 'Airtel money',
+            self::AirtelMoney => 'Airtel Money',
             self::TnmMpamba => 'TNM Mpamba',
             self::Card => 'Card',
             self::Cash => 'Cash',

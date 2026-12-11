@@ -39,8 +39,10 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
+                // Includes role, status, phone and branch_id for role-aware navigation.
                 'user' => $request->user(),
             ],
+            'currency' => config('rental.currency'),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
